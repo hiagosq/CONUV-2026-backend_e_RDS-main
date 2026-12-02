@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Salgadaria (teste local com H2)",
+      "request": "launch",
+      "mainClass": "br.com.conuv.crud_produtos.CrudProdutosApplication",
+      "args": "--spring.profiles.active=local"
+    },
+    {
+      "type": "java",
+      "name": "Salgadaria (RDS / application.properties)",
+      "request": "launch",
+      "mainClass": "br.com.conuv.crud_produtos.CrudProdutosApplication"
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salgadaria — Custos e Receitas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topo">
+    <div class="container">
+      <div class="topo__conteudo">
+        <div>
+          <h1>Salgadaria</h1>
+          <p>Itens, receitas e custo por salgado</p>
+        </div>
+      </div>
+      <nav class="abas">
+        <button type="button" class="aba-btn ativa" data-aba="itens">1. Itens</button>
+        <button type="button" class="aba-btn" data-aba="receitas">2. Receitas</button>
+        <button type="button" class="aba-btn" data-aba="salgados">3. Salgados</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="mensagemFeedback" class="feedback" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- ===================== ABA ITENS ===================== -->
+  <main class="container aba" id="aba-itens">
+    <div class="layout-grid">
+      <section class="card">
+        <h2 id="tituloItem">Novo item</h2>
+        <form id="formItem" class="formulario">
+          <input type="hidden" id="itemId" />
+
+          <div class="campo">
+            <label for="itemNome">Nome do item</label>
+            <input type="text" id="itemNome" placeholder="Ex.: Farinha de trigo" required />
+          </div>
+
+          <div class="campo">
+            <label for="itemUnidade">Unidade de medida</label>
+            <select id="itemUnidade" required>
+              <option value="g">g (gramas)</option>
+              <option value="ml">ml (mililitros)</option>
+              <option value="un">un (unidades)</option>
+            </select>
+          </div>
+
+          <div class="linha-dupla">
+            <div class="campo">
+              <label for="itemQtdEmb">Qtd. na embalagem</label>
+              <input type="number" id="itemQtdEmb" step="0.001" min="0.001" placeholder="Ex.: 5000" required />
+            </div>
+            <div class="campo">
+              <label for="itemPrecoEmb">Preço da embalagem (R$)</label>
+              <input type="number" id="itemPrecoEmb" step="0.01" min="0" placeholder="Ex.: 22.00" required />
+            </div>
+          </div>
+
+          <div class="resumo-margem" id="resumoItem">Preço unitário: <strong>—</strong></div>
+
+          <div class="acoes-form">
+            <button type="submit" class="btn btn--primario">Salvar item</button>
+            <button type="button" class="btn btn--secundario" id="btnCancelarItem">Cancelar</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="cabecalho-secao">
+          <h2>Itens cadastrados</h2>
+          <input type="search" id="buscaItem" class="input-busca" placeholder="Buscar item..." />
+        </div>
+        <div class="tabela-wrapper">
+          <table class="tabela">
+            <thead>
+              <tr><th>Item</th><th>Embalagem</th><th>Preço emb.</th><th>Preço unitário</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="tabelaItens"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================== ABA RECEITAS ===================== -->
+  <main class="container aba" id="aba-receitas" hidden>
+    <div class="layout-grid">
+      <section class="card">
+        <h2 id="tituloReceita">Nova receita</h2>
+        <form id="formReceita" class="formulario">
+          <input type="hidden" id="receitaId" />
+
+          <div class="campo">
+            <label for="receitaNome">Nome da receita</label>
+            <input type="text" id="receitaNome" placeholder="Ex.: Massa de coxinha" required />
+          </div>
+
+          <div class="campo">
+            <label for="receitaRendimento">Rendimento (quantos salgados rende)</label>
+            <input type="number" id="receitaRendimento" min="1" step="1" placeholder="Ex.: 30" required />
+          </div>
+
+          <div class="acoes-form">
+            <button type="submit" class="btn btn--primario">Salvar receita</button>
+            <button type="button" class="btn btn--secundario" id="btnCancelarReceita">Cancelar</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="cabecalho-secao">
+          <h2>Receitas cadastradas</h2>
+        </div>
+        <div class="tabela-wrapper">
+          <table class="tabela">
+            <thead>
+              <tr><th>Receita</th><th>Rendimento</th><th>Custo total</th><th>Custo por salgado</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="tabelaReceitas"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- composição da receita (tabela Compõe) -->
+    <section class="card" id="painelComposicao" hidden>
+      <div class="cabecalho-secao">
+        <h2 id="tituloComposicao">Ingredientes da receita</h2>
+        <button type="button" class="btn btn--secundario" id="btnFecharComposicao">Fechar</button>
+      </div>
+
+      <form id="formComposicao" class="form-inline">
+        <div class="campo">
+          <label for="compItem">Item</label>
+          <select id="compItem" required></select>
+        </div>
+        <div class="campo">
+          <label for="compQtd" id="labelCompQtd">Quantidade usada na receita</label>
+          <input type="number" id="compQtd" step="0.001" min="0.001" placeholder="Ex.: 1000" required />
+        </div>
+        <button type="submit" class="btn btn--primario">Adicionar à receita</button>
+      </form>
+      <p class="dica">Se o item já estiver na receita, a quantidade dele é substituída.</p>
+
+      <div class="tabela-wrapper">
+        <table class="tabela">
+          <thead>
+            <tr><th>Item</th><th>Quantidade usada</th><th>Preço unitário</th><th>Custo na receita</th><th>Ações</th></tr>
+          </thead>
+          <tbody id="tabelaComposicao"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== ABA SALGADOS ===================== -->
+  <main class="container aba" id="aba-salgados" hidden>
+    <div class="layout-grid">
+      <section class="card">
+        <h2 id="tituloSalgado">Novo salgado</h2>
+        <form id="formSalgado" class="formulario">
+          <input type="hidden" id="salgadoId" />
+
+          <div class="campo">
+            <label for="salgadoNome">Nome do salgado</label>
+            <input type="text" id="salgadoNome" placeholder="Ex.: Coxinha de frango" required />
+          </div>
+
+          <div class="campo">
+            <label for="salgadoReceita">Receita usada</label>
+            <select id="salgadoReceita" required></select>
+          </div>
+
+          <div class="campo">
+            <label for="salgadoMargem">Margem de lucro (%)</label>
+            <input type="number" id="salgadoMargem" step="0.01" min="0" placeholder="Ex.: 100" required />
+            <span class="dica">100% = vender pelo dobro do custo.</span>
+          </div>
+
+          <div class="resumo-margem" id="resumoSalgado">Custo e preço aparecem aqui.</div>
+
+          <div class="acoes-form">
+            <button type="submit" class="btn btn--primario">Salvar salgado</button>
+            <button type="button" class="btn btn--secundario" id="btnCancelarSalgado">Cancelar</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="cabecalho-secao">
+          <h2>Salgados cadastrados</h2>
+          <input type="search" id="buscaSalgado" class="input-busca" placeholder="Buscar salgado..." />
+        </div>
+        <div class="tabela-wrapper">
+          <table class="tabela">
+            <thead>
+              <tr><th>Salgado</th><th>Receita</th><th>Custo unit.</th><th>Margem</th><th>Preço venda</th><th>Lucro unit.</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="tabelaSalgados"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
