@@ -265,7 +265,7 @@ body {
 .tabela-vazia {
   text-align: center;
   color: var(--cinza);
-  padding: 1.5rem !important;
+  padding: 1.5rem;
 }
 
 @media (max-width: 860px) {
@@ -347,4 +347,38 @@ body {
 .lucro-negativo {
   color: var(--vermelho);
   font-weight: 700;
+}
+
+/* ===================== LOGO NO CABEÇALHO ===================== */
+.topo .container {
+  position: relative;
+}
+
+.logo-topo {
+  float: right;
+  position: absolute;
+  margin-top: -100px;
+  right: -200px;
+  height: 300px;
+  width: auto;   
+}  
+
+.topo__conteudo {
+  padding-right: 170px;
+}
+
+@media (max-width: 600px) {
+  .logo-topo {
+    height: 44px;
+    max-width: 100px;
+  }
+  .topo__conteudo {
+    padding-right: 110px;
+  }
+}
+
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 50;
 }
