@@ -48,6 +48,7 @@ public class ReceitaService {
         Receita receita = new Receita();
         receita.setNome(dados.nome().trim());
         receita.setRendimento(dados.rendimento());
+        aplicarCustosExtras(receita, dados);
         return repository.save(receita);
     }
 
@@ -57,6 +58,7 @@ public class ReceitaService {
         Receita receita = buscar(id);
         receita.setNome(dados.nome().trim());
         receita.setRendimento(dados.rendimento());
+        aplicarCustosExtras(receita, dados);
         repository.save(receita);
         // o rendimento mudou: o custo por salgado muda
         calculo.recalcularSalgadosDaReceita(receita);
@@ -110,6 +112,26 @@ public class ReceitaService {
         calculo.recalcularReceita(receita);
         calculo.recalcularSalgadosDaReceita(receita);
         return receita;
+    }
+
+    /** Copia os dados de luz, água e funcionário (só os que vieram preenchidos). */
+    private void aplicarCustosExtras(Receita receita, ReceitaRequest d) {
+        if (d.tempoReceitaMin() != null) receita.setTempoReceitaMin(naoNegativo(d.tempoReceitaMin(), "Tempo da receita"));
+        if (d.tempoPreparoMin() != null) receita.setTempoPreparoMin(naoNegativo(d.tempoPreparoMin(), "Tempo de preparo"));
+        if (d.potenciaAparelhoW() != null) receita.setPotenciaAparelhoW(naoNegativo(d.potenciaAparelhoW(), "Potência do aparelho"));
+        if (d.tempoUsoAparelhoMin() != null) receita.setTempoUsoAparelhoMin(naoNegativo(d.tempoUsoAparelhoMin(), "Tempo de uso do aparelho"));
+        if (d.tarifaKwh() != null) receita.setTarifaKwh(naoNegativo(d.tarifaKwh(), "Valor do kWh"));
+        if (d.quantidadeAguaLitros() != null) receita.setQuantidadeAguaLitros(naoNegativo(d.quantidadeAguaLitros(), "Quantidade de água"));
+        if (d.tempoLimpezaMin() != null) receita.setTempoLimpezaMin(naoNegativo(d.tempoLimpezaMin(), "Tempo de limpeza"));
+        if (d.tarifaAguaM3() != null) receita.setTarifaAguaM3(naoNegativo(d.tarifaAguaM3(), "Tarifa da água"));
+        if (d.valorHoraMaoDeObra() != null) receita.setValorHoraMaoDeObra(naoNegativo(d.valorHoraMaoDeObra(), "Valor da mão de obra"));
+    }
+
+    private BigDecimal naoNegativo(BigDecimal valor, String campo) {
+        if (valor.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException(campo + " não pode ser negativo.");
+        }
+        return valor;
     }
 
     private void validar(ReceitaRequest r) {

@@ -382,3 +382,26 @@ body {
   top: 0;
   z-index: 50;
 }
+
+/* ===================== LUZ, ÁGUA E FUNCIONÁRIO (formulário da receita) ===================== */
+.bloco-custos {
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 0.7rem 1rem;
+  background: var(--branco-escuro);
+}
+
+.bloco-custos summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--laranja);
+}
+
+.bloco-custos h3 {
+  margin: 1rem 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+.tabela small {
+  color: var(--cinza);
+}

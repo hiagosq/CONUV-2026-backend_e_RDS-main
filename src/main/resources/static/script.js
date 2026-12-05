@@ -196,6 +196,39 @@ $("buscaItem").addEventListener("input", renderItens);
 // ============================================================
 // RECEITAS
 // ============================================================
+// ---------- luz, água e funcionário (campos da receita) ----------
+const CAMPOS_CUSTOS_EXTRAS = {
+  recTempoReceita: "tempoReceitaMin",
+  recTempoPreparo: "tempoPreparoMin",
+  recPotencia: "potenciaAparelhoW",
+  recTempoAparelho: "tempoUsoAparelhoMin",
+  recTarifaKwh: "tarifaKwh",
+  recAguaLitros: "quantidadeAguaLitros",
+  recTempoLimpeza: "tempoLimpezaMin",
+  recTarifaAgua: "tarifaAguaM3",
+  recValorHora: "valorHoraMaoDeObra",
+};
+
+// campo em branco vira 0 (assim dá para "apagar" um valor)
+function lerCustosExtras() {
+  const dados = {};
+  for (const [idCampo, nomeApi] of Object.entries(CAMPOS_CUSTOS_EXTRAS)) {
+    const numeroLido = Number.parseFloat($(idCampo).value);
+    dados[nomeApi] = Number.isNaN(numeroLido) ? 0 : numeroLido;
+  }
+  return dados;
+}
+
+function preencherCustosExtras(receita) {
+  let algumPreenchido = false;
+  for (const [idCampo, nomeApi] of Object.entries(CAMPOS_CUSTOS_EXTRAS)) {
+    const valor = receita[nomeApi];
+    $(idCampo).value = valor === null || valor === undefined ? "" : valor;
+    if (valor) algumPreenchido = true;
+  }
+  $("blocoCustosExtras").open = algumPreenchido;
+}
+
 function limparFormReceita() {
   $("formReceita").reset();
   $("receitaId").value = "";
@@ -204,7 +237,7 @@ function limparFormReceita() {
 
 function renderReceitas() {
   if (receitas.length === 0) {
-    $("tabelaReceitas").innerHTML = `<tr><td colspan="5" class="tabela-vazia">Nenhuma receita cadastrada.</td></tr>`;
+    $("tabelaReceitas").innerHTML = `<tr><td colspan="6" class="tabela-vazia">Nenhuma receita cadastrada.</td></tr>`;
     return;
   }
   $("tabelaReceitas").innerHTML = receitas.map((r) => `
@@ -213,6 +246,7 @@ function renderReceitas() {
       <td>${r.rendimento} un</td>
       <td>${moeda(r.custoTotal)}</td>
       <td>${moeda(r.custoPorUnidade, 4)}</td>
+      <td><strong>${moeda(r.custoProducaoTotal)}</strong></td>
       <td>
         <button type="button" class="btn btn--acao" data-acao="ingredientes" data-id="${r.id}">Ingredientes</button>
         <button type="button" class="btn btn--acao" data-acao="editar" data-id="${r.id}">Editar</button>
@@ -232,6 +266,7 @@ acaoDaTabela("tabelaReceitas", async (acao, id) => {
     $("receitaId").value = receita.id;
     $("receitaNome").value = receita.nome;
     $("receitaRendimento").value = receita.rendimento;
+    preencherCustosExtras(receita);
     $("tituloReceita").textContent = `Editando: ${receita.nome}`;
     limparFeedback();
     $("receitaNome").focus();
@@ -255,6 +290,7 @@ $("formReceita").addEventListener("submit", async (evento) => {
   const corpo = {
     nome: $("receitaNome").value.trim(),
     rendimento: Number.parseInt($("receitaRendimento").value, 10),
+    ...lerCustosExtras(),
   };
   try {
     const salva = await api(id ? `/receitas/${id}` : "/receitas", id ? "PUT" : "POST", corpo);
@@ -303,6 +339,14 @@ function renderComposicao() {
   $("painelComposicao").hidden = false;
   $("tituloComposicao").textContent =
     `Ingredientes de "${receita.nome}" — custo total ${moeda(receita.custoTotal)} (${moeda(receita.custoPorUnidade, 4)} por salgado)`;
+
+  $("resumoCustosReceita").innerHTML =
+    `Ingredientes: <strong>${moeda(receita.custoTotal)}</strong> · ` +
+    `Luz: <strong>${moeda(receita.custoLuz)}</strong> · ` +
+    `Água: <strong>${moeda(receita.custoAgua)}</strong> · ` +
+    `Funcionário: <strong>${moeda(receita.custoFuncionario)}</strong><br>` +
+    `Custo de produção da receita: <strong>${moeda(receita.custoProducaoTotal)}</strong> · ` +
+    `por salgado: <strong>${moeda(receita.custoProducaoPorUnidade, 4)}</strong>`;
 
   if (receita.ingredientes.length === 0) {
     $("tabelaComposicao").innerHTML = `<tr><td colspan="5" class="tabela-vazia">Nenhum ingrediente nesta receita ainda.</td></tr>`;
@@ -378,8 +422,19 @@ function atualizarResumoSalgado() {
     return;
   }
   const preco = custo * (1 + margem / 100);
-  el.innerHTML = `Custo por salgado: <strong>${moeda(custo, 4)}</strong><br>` +
+  let texto = `Custo por salgado: <strong>${moeda(custo, 4)}</strong><br>` +
     `Preço de venda: <strong>${moeda(preco)}</strong> · Lucro: <strong>${moeda(preco - custo)}</strong>`;
+
+  // com luz, água e funcionário (fórmula da planilha: preço = custo / (1 - margem))
+  const completo = receita.custoProducaoPorUnidade || 0;
+  if (completo > 0) {
+    texto += `<br>Custo com luz, água e funcionário: <strong>${moeda(completo, 4)}</strong>`;
+    if (margem < 100) {
+      const sugerido = Math.round((completo / (1 - margem / 100)) * 100) / 100; // arredonda em centavos, como o servidor
+      texto += ` · Preço sugerido: <strong>${moeda(sugerido)}</strong> · Lucro: <strong>${moeda(sugerido - completo)}</strong>`;
+    }
+  }
+  el.innerHTML = texto;
 }
 
 function limparFormSalgado() {
@@ -394,7 +449,7 @@ function renderSalgados() {
   const lista = salgados.filter((s) =>
     String(s.nome).toLowerCase().includes(termo) || String(s.nomeReceita).toLowerCase().includes(termo));
   if (lista.length === 0) {
-    $("tabelaSalgados").innerHTML = `<tr><td colspan="7" class="tabela-vazia">Nenhum salgado cadastrado.</td></tr>`;
+    $("tabelaSalgados").innerHTML = `<tr><td colspan="9" class="tabela-vazia">Nenhum salgado cadastrado.</td></tr>`;
     return;
   }
   $("tabelaSalgados").innerHTML = lista.map((s) => `
@@ -405,6 +460,10 @@ function renderSalgados() {
       <td>${numero(s.margemLucro, 2)}%</td>
       <td><strong>${moeda(s.precoVenda)}</strong></td>
       <td class="${s.lucroUnitario >= 0 ? "lucro-positivo" : "lucro-negativo"}">${moeda(s.lucroUnitario)}</td>
+      <td>${moeda(s.custoCompletoUnitario, 4)}</td>
+      <td>${s.precoSugerido > 0
+        ? `<strong>${moeda(s.precoSugerido)}</strong> <small>(lucro ${moeda(s.lucroSugerido)})</small>`
+        : "—"}</td>
       <td>
         <button type="button" class="btn btn--acao" data-acao="editar" data-id="${s.id}">Editar</button>
         <button type="button" class="btn btn--acao btn--perigo" data-acao="excluir" data-id="${s.id}">Excluir</button>

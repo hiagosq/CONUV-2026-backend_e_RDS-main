@@ -54,3 +54,19 @@ CREATE TABLE IF NOT EXISTS salgado (
 --  (1,1,1000),(2,1,800),(3,1,600),(4,1,2),(5,1,500);
 -- INSERT INTO salgado (nome_salgado, margem_lucro, custo_unitario, preco_venda, id_receita)
 --  VALUES ('Coxinha', 100, 1.1917, 2.38, 1);
+
+-- =====================================================================
+-- OPCIONAL: colunas de LUZ, ÁGUA e FUNCIONÁRIO na tabela receita.
+-- O sistema já adiciona estas colunas sozinho ao iniciar (ddl-auto=update).
+-- Rode isto só se você gerencia as tabelas à mão no MySQL Workbench.
+-- =====================================================================
+-- ALTER TABLE receita
+--   ADD COLUMN tempo_receita_min        DECIMAL(10,2),
+--   ADD COLUMN tempo_preparo_min        DECIMAL(10,2),
+--   ADD COLUMN potencia_aparelho_w      DECIMAL(10,2),
+--   ADD COLUMN tempo_uso_aparelho_min   DECIMAL(10,2),
+--   ADD COLUMN tarifa_kwh               DECIMAL(10,4),
+--   ADD COLUMN quantidade_agua_litros   DECIMAL(12,3),
+--   ADD COLUMN tempo_limpeza_min        DECIMAL(10,2),
+--   ADD COLUMN tarifa_agua_m3           DECIMAL(10,4),
+--   ADD COLUMN valor_hora_mao_de_obra   DECIMAL(10,2);

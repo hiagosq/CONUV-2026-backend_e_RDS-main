@@ -107,6 +107,61 @@
             <input type="number" id="receitaRendimento" min="1" step="1" placeholder="Ex.: 30" required />
           </div>
 
+          <!-- LUZ, ÁGUA E FUNCIONÁRIO (mesmas contas da planilha) -->
+          <details class="bloco-custos" id="blocoCustosExtras">
+            <summary>Luz, água e funcionário (opcional)</summary>
+
+            <h3>Tempos</h3>
+            <div class="linha-dupla">
+              <div class="campo">
+                <label for="recTempoReceita">Tempo da receita (min)</label>
+                <input type="number" id="recTempoReceita" step="0.01" min="0" placeholder="Ex.: 30" />
+              </div>
+              <div class="campo">
+                <label for="recTempoPreparo">Preparo e embalamento (min)</label>
+                <input type="number" id="recTempoPreparo" step="0.01" min="0" placeholder="Ex.: 110" />
+              </div>
+            </div>
+
+            <h3>Luz</h3>
+            <div class="linha-dupla">
+              <div class="campo">
+                <label for="recPotencia">Potência do aparelho (W)</label>
+                <input type="number" id="recPotencia" step="0.01" min="0" placeholder="Ex.: 2000" />
+              </div>
+              <div class="campo">
+                <label for="recTempoAparelho">Tempo de uso do aparelho (min)</label>
+                <input type="number" id="recTempoAparelho" step="0.01" min="0" placeholder="Ex.: 30" />
+              </div>
+            </div>
+            <div class="campo">
+              <label for="recTarifaKwh">Valor do kWh (R$)</label>
+              <input type="number" id="recTarifaKwh" step="0.0001" min="0" placeholder="Ex.: 0.74" />
+            </div>
+
+            <h3>Água</h3>
+            <div class="linha-dupla">
+              <div class="campo">
+                <label for="recAguaLitros">Água na receita (litros)</label>
+                <input type="number" id="recAguaLitros" step="0.001" min="0" placeholder="Ex.: 1000" />
+              </div>
+              <div class="campo">
+                <label for="recTempoLimpeza">Tempo de limpeza (min)</label>
+                <input type="number" id="recTempoLimpeza" step="0.01" min="0" placeholder="Ex.: 10" />
+              </div>
+            </div>
+            <div class="campo">
+              <label for="recTarifaAgua">Tarifa da água (R$ por m³)</label>
+              <input type="number" id="recTarifaAgua" step="0.0001" min="0" placeholder="Ex.: 5" />
+            </div>
+
+            <h3>Funcionário</h3>
+            <div class="campo">
+              <label for="recValorHora">Valor da mão de obra (R$ por hora)</label>
+              <input type="number" id="recValorHora" step="0.01" min="0" placeholder="Ex.: 14.20" />
+            </div>
+          </details>
+
           <div class="acoes-form">
             <button type="submit" class="btn btn--primario">Salvar receita</button>
             <button type="button" class="btn btn--secundario" id="btnCancelarReceita">Cancelar</button>
@@ -121,7 +176,7 @@
         <div class="tabela-wrapper">
           <table class="tabela">
             <thead>
-              <tr><th>Receita</th><th>Rendimento</th><th>Custo total</th><th>Custo por salgado</th><th>Ações</th></tr>
+              <tr><th>Receita</th><th>Rendimento</th><th>Custo total</th><th>Custo por salgado</th><th>Custo c/ luz, água e func.</th><th>Ações</th></tr>
             </thead>
             <tbody id="tabelaReceitas"></tbody>
           </table>
@@ -148,6 +203,8 @@
         <button type="submit" class="btn btn--primario">Adicionar à receita</button>
       </form>
       <p class="dica">Se o item já estiver na receita, a quantidade dele é substituída.</p>
+
+      <div class="resumo-margem" id="resumoCustosReceita"></div>
 
       <div class="tabela-wrapper">
         <table class="tabela">
@@ -201,7 +258,7 @@
         <div class="tabela-wrapper">
           <table class="tabela">
             <thead>
-              <tr><th>Salgado</th><th>Receita</th><th>Custo unit.</th><th>Margem</th><th>Preço venda</th><th>Lucro unit.</th><th>Ações</th></tr>
+              <tr><th>Salgado</th><th>Receita</th><th>Custo unit.</th><th>Margem</th><th>Preço venda</th><th>Lucro unit.</th><th>Custo c/ luz, água e func.</th><th>Preço sugerido (planilha)</th><th>Ações</th></tr>
             </thead>
             <tbody id="tabelaSalgados"></tbody>
           </table>
